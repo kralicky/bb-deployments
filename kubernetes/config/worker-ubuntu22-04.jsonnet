@@ -22,7 +22,7 @@ local common = import 'common.libsonnet';
       platform: {
         properties: [
           { name: 'OSFamily', value: 'linux' },
-          { name: 'container-image', value: 'docker://ghcr.io/catthehacker/ubuntu:act-22.04@sha256:5f9c35c25db1d51a8ddaae5c0ba8d3c163c5e9a4a6cc97acd409ac7eae239448' },
+          { name: 'container-image', value: 'docker://docker.io/joekralicky/envoy-build@sha256:66cc767c0c5c8a851c1234ad52ea8fecae555bdab6e70d9d583119c4795aa71a' },
         ],
       },
       workerId: {

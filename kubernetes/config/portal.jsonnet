@@ -1,0 +1,109 @@
+// For documentation, see pkg/proto/configuration/bb_portal/bb_portal.proto.
+
+// This example config is made to be used with the docker-compose setup in
+// [bb-deployments](https://github.com/buildbarn/bb-deployments), i.e. it
+// assumes that the following services are running:
+// - A Buildbarn scheduler, accessible at localhost:8984
+// - A Buildbarn frontend, accessible at localhost:8980
+
+// The application consists of 3 different services:
+//  - BesService: A service that provides access to Buildbarn Execution Service
+//    (BES) insights.
+//  - BrowserService: A service that allows you to browse the contents of the
+//    content addressable storage (CAS) and action cache.
+//  - SchedulerService: A service that shows the state of the Buildbarn
+//    scheduler
+//
+// Each service can be disabled by not setting the corresponding configuration.
+// At least one service should be configured, otherwise the portal will not
+// do anything useful.
+
+{
+  global: {
+    tracing: {
+      backends: [
+        {
+          otlpSpanExporter: {
+            address: "localhost:4317"
+          },
+          batchSpanProcessor: {}
+        }
+      ],
+      resourceAttributes: [
+        {
+          key: "service.name",
+          value: {
+            stringValue: "bb-portal"
+          }
+        }
+      ],
+      sampler: {
+        always: {}
+      }
+    },
+    diagnosticsHttpServer: {
+      httpServers: [{
+        listenAddresses: [':9980'],
+        authenticationPolicy: { allow: {} },
+      }],
+      enablePrometheus: true,
+      enablePprof: true,
+      enableActiveSpans: true,
+    },
+  },
+  frontendProxyUrl: 'http://portal.bazel-rbe-2.os.lan:80',
+  allowedOrigins: ['http://portal.bazel-rbe-2.os.lan:80'],
+
+  httpServers: [{
+    listenAddresses: [':8081'],
+    authenticationPolicy: { allow: {} },
+  }],
+
+  instanceNameAuthorizer: {
+    allow: {},
+  },
+
+  maximumMessageSizeBytes: 2 * 1024 * 1024,
+
+  // The BesService can be disabled by not setting this field.
+  besServiceConfiguration: {
+    grpcServers: [{
+      listenAddresses: [':8082'],
+      authenticationPolicy: { allow: {} },
+      maximumReceivedMessageSizeBytes: 10 * 1024 * 1024,
+    }],
+    database: {
+      postgres: {
+        connectionString: 'postgresql://app:password@postgres-rw:5432/app',
+      },
+    },
+    enableBepFileUpload: true,
+    enableGraphqlPlayground: true,
+    saveDataLevel: { basicAndTarget: {} },
+    databaseCleanupConfiguration: {
+      cleanupInterval: '60s',
+      invocationMessageTimeout: '3600s',
+      invocationRetention: '604800s',
+    },
+  },
+
+  // The BrowserService can be disabled by not setting this field.
+  browserServiceConfiguration: {
+    contentAddressableStorage: { grpc: { address: 'frontend:8980' } },
+    actionCache: { grpc: { address: 'frontend:8980' } },
+    initialSizeClassCache: { grpc: { address: 'frontend:8980' } },
+    fileSystemAccessCache: { grpc: { address: 'frontend:8980' } },
+  },
+
+  // The SchedulerService can be disabled by not setting this field.
+  schedulerServiceConfiguration: {
+    buildQueueStateClient: {
+      address: 'scheduler:8984',
+    },
+    killOperationsAuthorizer: {
+      allow: {},
+    },
+    listOperationsPageSize: 500,
+  },
+
+}

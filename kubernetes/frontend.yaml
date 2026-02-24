@@ -4,7 +4,7 @@ metadata:
   name: frontend
   namespace: buildbarn
 spec:
-  replicas: 3
+  replicas: 1
   selector:
     matchLabels:
       app: frontend
@@ -14,17 +14,17 @@ spec:
         app: frontend
     spec:
       containers:
-      - args:
-        - /config/frontend.jsonnet
-        image: ghcr.io/buildbarn/bb-storage:20250827T121715Z-fbb7c11
-        name: storage
-        ports:
-        - containerPort: 8980
-          protocol: TCP
-        volumeMounts:
-        - mountPath: /config/
-          name: configs
-          readOnly: true
+        - args:
+            - /config/frontend.jsonnet
+          image: ghcr.io/buildbarn/bb-storage:20250827T121715Z-fbb7c11
+          name: storage
+          ports:
+            - containerPort: 8980
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /config/
+              name: configs
+              readOnly: true
       volumes:
         - name: configs
           configMap:
@@ -46,9 +46,9 @@ metadata:
   namespace: buildbarn
 spec:
   ports:
-  - port: 8980
-    protocol: TCP
-    name: grpc
+    - port: 8980
+      protocol: TCP
+      name: grpc
   selector:
     app: frontend
   type: LoadBalancer

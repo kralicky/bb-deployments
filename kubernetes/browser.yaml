@@ -4,7 +4,7 @@ metadata:
   name: browser
   namespace: buildbarn
 spec:
-  replicas: 3
+  replicas: 1
   selector:
     matchLabels:
       app: browser
@@ -14,26 +14,26 @@ spec:
         app: browser
     spec:
       containers:
-      - image: ghcr.io/buildbarn/bb-browser:20250820T143915Z-823deb2
-        args:
-        - /config/browser.jsonnet
-        name: browser
-        ports:
-        - containerPort: 7984
-          protocol: TCP
-        volumeMounts:
-        - mountPath: /config/
-          name: configs
-          readOnly: true
+        - image: ghcr.io/buildbarn/bb-browser:20250820T143915Z-823deb2
+          args:
+            - /config/browser.jsonnet
+          name: browser
+          ports:
+            - containerPort: 7984
+              protocol: TCP
+          volumeMounts:
+            - mountPath: /config/
+              name: configs
+              readOnly: true
       volumes:
-      - name: configs
-        configMap:
-          name: buildbarn-config
-          items:
-            - key: common.libsonnet
-              path: common.libsonnet
-            - key: browser.jsonnet
-              path: browser.jsonnet
+        - name: configs
+          configMap:
+            name: buildbarn-config
+            items:
+              - key: common.libsonnet
+                path: common.libsonnet
+              - key: browser.jsonnet
+                path: browser.jsonnet
 ---
 apiVersion: v1
 kind: Service
@@ -45,9 +45,9 @@ metadata:
     prometheus.io/scrape: "true"
 spec:
   ports:
-  - port: 7984
-    protocol: TCP
-    name: http
+    - port: 7984
+      protocol: TCP
+      name: http
   selector:
     app: browser
   type: ClusterIP
@@ -59,13 +59,13 @@ metadata:
   namespace: buildbarn
 spec:
   rules:
-  - host: bb-browser.example.com
-    http:
-      paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: browser
-            port:
-              name: http
+    - host: bb-browser.bazel-rbe-2.os.lan
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: browser
+                port:
+                  name: http

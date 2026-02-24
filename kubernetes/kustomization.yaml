@@ -9,3 +9,4 @@ resources:
   - scheduler.yaml
   - storage.yaml
   - worker-ubuntu22-04.yaml
+  - portal.yaml
